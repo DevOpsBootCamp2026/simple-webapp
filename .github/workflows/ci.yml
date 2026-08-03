@@ -23,33 +23,57 @@ on:
 permissions:
   contents: read
 
+# note: all checkouts are v7.0.1
+
 jobs:
   backend:
     name: Backend (.NET) build & test
     runs-on: ubuntu-latest
     steps:
-      # TODO 1: check out the repository (hint: actions/checkout)
-      # TODO 2: install the .NET 8 SDK (hint: actions/setup-dotnet)
-      # TODO 3: restore NuGet packages for backend/SimpleWebApp.sln
-      # TODO 4: build the solution in Release configuration
-      # TODO 5: run the tests (dotnet test)
-      - name: Not implemented yet
-        run: |
-          echo "TODO: implement the backend CI job."
-          echo "It must: checkout, setup .NET 8, restore, build (Release), test."
-          exit 1   # remove this line once you've added the real steps
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+          cache: 'true'
+          cache-dependency-path: 'backend/SimpleWebApp.sln'
+
+      - name: Restore NuGet packages
+        run: dotnet restore backend/SimpleWebApp.sln
+
+      - name: Build Release configuration
+        run: dotnet build backend/SimpleWebApp.sln --no-restore --configuration Release
+
+      - name: Run tests
+        run: dotnet test --no-restore --no-build
 
   frontend:
     name: Frontend (Angular) build & test
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
     steps:
-      # TODO 1: check out the repository
-      # TODO 2: install Node 20 (hint: actions/setup-node)
-      # TODO 3: install dependencies in the frontend/ folder
-      # TODO 4: build the Angular app (production configuration)
-      # TODO 5 (optional): run unit tests headless
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      # note: setup-node is v7.0.0
+      - name: Install Node 20
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm install
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build --configuration production
+
       - name: Not implemented yet
         run: |
           echo "TODO: implement the frontend CI job."
           echo "It must: checkout, setup Node 20, install deps, build the Angular app."
-          exit 1   # remove this line once you've added the real steps
