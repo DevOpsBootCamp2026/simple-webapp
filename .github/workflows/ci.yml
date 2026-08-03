@@ -29,6 +29,9 @@ jobs:
   backend:
     name: Backend (.NET) build & test
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     steps:
 
       - name: Checkout code
@@ -72,8 +75,3 @@ jobs:
       - run: npm run lint
       - run: npm run test
       - run: npm run build --configuration production
-
-      - name: Not implemented yet
-        run: |
-          echo "TODO: implement the frontend CI job."
-          echo "It must: checkout, setup Node 20, install deps, build the Angular app."
